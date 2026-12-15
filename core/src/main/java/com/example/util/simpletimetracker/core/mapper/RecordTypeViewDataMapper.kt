@@ -112,6 +112,20 @@ class RecordTypeViewDataMapper @Inject constructor(
         )
     }
 
+    fun mapToReorderItem(
+        numberOfCards: Int,
+        isDarkTheme: Boolean,
+    ): RunningRecordTypeSpecialViewData {
+        return mapToSpecial(
+            type = RunningRecordTypeSpecialViewData.Type.Reorder,
+            name = R.string.running_records_reorder,
+            icon = RecordTypeIcon.Image(R.drawable.ic_reorder_24px),
+            numberOfCards = numberOfCards,
+            isDarkTheme = isDarkTheme,
+            checkStates = emptyList(),
+        )
+    }
+
     fun mapToAddDefaultItem(
         numberOfCards: Int,
         isDarkTheme: Boolean,

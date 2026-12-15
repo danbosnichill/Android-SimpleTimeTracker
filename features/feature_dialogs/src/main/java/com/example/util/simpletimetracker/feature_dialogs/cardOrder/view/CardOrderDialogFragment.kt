@@ -73,6 +73,8 @@ class CardOrderDialogFragment : BaseBottomSheetFragment<Binding>() {
         binding.rvCardOrderContainer.onItemMoved(
             onSelected = RecyclerView.ViewHolder?::setItemSelected,
             onClear = RecyclerView.ViewHolder::setItemUnselected,
+            // Pick up cards quicker than the system long press.
+            dragStartDelayMs = DRAG_START_DELAY_MS,
         )
     }
 
@@ -82,6 +84,8 @@ class CardOrderDialogFragment : BaseBottomSheetFragment<Binding>() {
     }
 
     companion object {
+        private const val DRAG_START_DELAY_MS = 150L
+
         fun createBundle(data: CardOrderDialogParams): Bundle = Bundle().apply {
             putParcelable(ARGS_PARAMS, data)
         }

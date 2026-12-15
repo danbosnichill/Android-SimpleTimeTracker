@@ -1,5 +1,6 @@
 package com.example.util.simpletimetracker.feature_settings.interactor
 
+import com.example.util.simpletimetracker.domain.notifications.interactor.UpdateExternalViewsInteractor
 import com.example.util.simpletimetracker.domain.prefs.interactor.PrefsInteractor
 import com.example.util.simpletimetracker.domain.recordTag.model.CardTagOrder
 import com.example.util.simpletimetracker.domain.recordType.model.CardOrder
@@ -11,6 +12,7 @@ import javax.inject.Inject
 class SettingsOrderChangeInteractorImpl @Inject constructor(
     private val router: Router,
     private val prefsInteractor: PrefsInteractor,
+    private val externalViewsInteractor: UpdateExternalViewsInteractor,
 ) : SettingsOrderChangeInteractor {
 
     override suspend fun onOrderSelected(type: CardOrderDialogParams.Type) {
@@ -21,6 +23,7 @@ class SettingsOrderChangeInteractorImpl @Inject constructor(
                 if (newOrder == currentOrder) return
                 if (newOrder == CardOrder.MANUAL) openOrderDialog(type.copy(order = currentOrder))
                 prefsInteractor.setCardOrder(newOrder)
+                externalViewsInteractor.onCardOrderChange()
             }
             is CardOrderDialogParams.Type.Category -> {
                 val currentOrder = prefsInteractor.getCategoryOrder()

@@ -31,4 +31,6 @@
     <string name="start_earlier_cancel" translatable="false">Cancel</string>
     <string name="start_earlier_started" translatable="false">Started %1$s %2$d min ago</string>
     <string name="start_earlier_not_found" translatable="false">This goal no longer exists</string>
+    <!-- Main screen card that opens the manual order dialog. -->
+    <string name="running_records_reorder" translatable="false">Reorder</string>
 </resources>

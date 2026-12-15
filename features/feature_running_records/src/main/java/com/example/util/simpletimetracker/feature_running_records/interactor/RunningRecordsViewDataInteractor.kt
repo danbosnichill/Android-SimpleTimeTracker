@@ -221,6 +221,13 @@ class RunningRecordsViewDataInteractor @Inject constructor(
                         numberOfCards = numberOfCards,
                         isDarkTheme = isDarkTheme,
                     ).let(::add)
+                    // Daily goals: reorder from the main screen, the widget follows the same order.
+                    if (data.size >= 2 && actualSearchText.isEmpty()) {
+                        recordTypeViewDataMapper.mapToReorderItem(
+                            numberOfCards = numberOfCards,
+                            isDarkTheme = isDarkTheme,
+                        ).let(::add)
+                    }
                     if (showDefaultTypesButton) {
                         recordTypeViewDataMapper.mapToAddDefaultItem(
                             numberOfCards = numberOfCards,
