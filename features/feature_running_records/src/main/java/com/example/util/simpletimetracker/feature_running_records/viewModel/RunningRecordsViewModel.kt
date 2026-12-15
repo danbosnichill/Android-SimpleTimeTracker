@@ -44,12 +44,12 @@ import com.example.util.simpletimetracker.navigation.Router
 import com.example.util.simpletimetracker.navigation.params.screen.ChangeActivityFilterParams
 import com.example.util.simpletimetracker.navigation.params.screen.ChangeRecordFromMainParams
 import com.example.util.simpletimetracker.navigation.params.screen.ChangeRecordParams
-import com.example.util.simpletimetracker.navigation.params.screen.ChangeRecordTypeParams
 import com.example.util.simpletimetracker.navigation.params.screen.ChangeRunningRecordFromMainParams
 import com.example.util.simpletimetracker.navigation.params.screen.ChangeRunningRecordParams
 import com.example.util.simpletimetracker.navigation.params.screen.ChangeShortcutParams
 import com.example.util.simpletimetracker.navigation.params.screen.DefaultTypesSelectionDialogParams
 import com.example.util.simpletimetracker.navigation.params.screen.PomodoroParams
+import com.example.util.simpletimetracker.navigation.params.screen.QuickGoalDialogParams
 import com.example.util.simpletimetracker.navigation.params.screen.RecordTagSelectionParams
 import com.example.util.simpletimetracker.navigation.params.screen.StandardDialogParams
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -146,39 +146,17 @@ class RunningRecordsViewModel @Inject constructor(
         }
     }
 
+    // Daily goals: editing opens the simple goal dialog, it links to the full editor ("More options").
+    @Suppress("UNUSED_PARAMETER")
     fun onRecordTypeEdit(item: RecordTypeViewData, sharedElements: Pair<Any, String>) {
-        router.navigate(
-            data = ChangeRecordTypeParams.Change(
-                transitionName = sharedElements.second,
-                id = item.id,
-                sizePreview = ChangeRecordTypeParams.SizePreview(
-                    width = item.width,
-                    height = item.height,
-                    asRow = item.asRow,
-                ),
-                preview = ChangeRecordTypeParams.Change.Preview(
-                    name = item.name,
-                    iconId = item.iconId.toParams(),
-                    color = item.color.toParams(),
-                ),
-            ),
-            sharedElements = mapOf(sharedElements),
-        )
+        router.navigate(QuickGoalDialogParams(typeId = item.id))
     }
 
     fun onSpecialRecordTypeClick(item: RunningRecordTypeSpecialViewData) {
         when (item.type) {
             is RunningRecordTypeSpecialViewData.Type.Add -> {
-                delayDataLoad = true
-                router.navigate(
-                    data = ChangeRecordTypeParams.New(
-                        sizePreview = ChangeRecordTypeParams.SizePreview(
-                            width = item.width,
-                            height = item.height,
-                            asRow = item.asRow,
-                        ),
-                    ),
-                )
+                // Daily goals: description + optional minutes, icon and color picked automatically.
+                router.navigate(QuickGoalDialogParams())
             }
             is RunningRecordTypeSpecialViewData.Type.Default -> {
                 router.navigate(
