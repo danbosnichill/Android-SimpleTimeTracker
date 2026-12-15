@@ -478,6 +478,14 @@ class UpdateExternalViewsInteractor @Inject constructor(
         )
     }
 
+    // Activities order changed (manual order or name / color order).
+    suspend fun onCardOrderChange() {
+        runUpdates(
+            Update.WidgetGrid,
+            Update.WidgetUniversal,
+        )
+    }
+
     suspend fun onWidgetActivityColorsChange() {
         runUpdates(
             Update.WidgetSingleTypes,

@@ -8,6 +8,7 @@ import com.example.util.simpletimetracker.core.mapper.CategoryViewDataMapper
 import com.example.util.simpletimetracker.core.mapper.RecordTypeViewDataMapper
 import com.example.util.simpletimetracker.domain.category.interactor.CategoryInteractor
 import com.example.util.simpletimetracker.domain.recordType.model.CardOrder
+import com.example.util.simpletimetracker.domain.notifications.interactor.UpdateExternalViewsInteractor
 import com.example.util.simpletimetracker.domain.prefs.interactor.PrefsInteractor
 import com.example.util.simpletimetracker.domain.recordTag.interactor.RecordTagInteractor
 import com.example.util.simpletimetracker.domain.recordType.interactor.RecordTypeInteractor
@@ -32,6 +33,7 @@ class CardOrderViewModel @Inject constructor(
     private val recordTypeViewDataMapper: RecordTypeViewDataMapper,
     private val categoryViewDataMapper: CategoryViewDataMapper,
     private val cardOrderChangedInteractor: CardOrderChangedInteractor,
+    private val externalViewsInteractor: UpdateExternalViewsInteractor,
 ) : ViewModel() {
 
     lateinit var extra: CardOrderDialogParams
@@ -64,6 +66,8 @@ class CardOrderViewModel @Inject constructor(
                     prefsInteractor.setCardOrder(CardOrder.MANUAL)
                     prefsInteractor.setCardOrderManual(it)
                     cardOrderChangedInteractor.sendUpdate()
+                    // Home screen widgets (daily goals, grid) follow the same order.
+                    externalViewsInteractor.onCardOrderChange()
                 }
             }
             is CardOrderDialogParams.Type.Category -> {

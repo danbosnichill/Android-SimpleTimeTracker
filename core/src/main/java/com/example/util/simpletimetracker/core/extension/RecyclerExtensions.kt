@@ -8,7 +8,10 @@ import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
@@ -26,6 +29,7 @@ import com.example.util.simpletimetracker.feature_base_adapter.ViewHolderType
 import com.example.util.simpletimetracker.feature_views.extension.dpToPx
 import com.example.util.simpletimetracker.feature_views.extension.spToPx
 import java.util.Collections
+import kotlin.math.abs
 
 fun RecyclerView.changeDragSensitivity(scale: Float) = runCatching {
     val touchSlopField = RecyclerView::class.java.getDeclaredField("mTouchSlop")
@@ -61,6 +65,8 @@ fun RecyclerView.onItemMoved(
     onClear: (RecyclerView.ViewHolder) -> Unit = {},
     dragDirections: Int = ItemTouchHelper.DOWN or ItemTouchHelper.UP or ItemTouchHelper.START or ItemTouchHelper.END,
     onMoved: (items: List<ViewHolderType>, from: Int, to: Int) -> Unit = { _, _, _ -> },
+    // Null: picked up by the system long press (~0.5s). Otherwise picked up after holding still this long.
+    dragStartDelayMs: Long? = null,
 ) {
     fun getNewItems(
         adapter: BaseRecyclerAdapter,
@@ -119,6 +125,10 @@ fun RecyclerView.onItemMoved(
             // Do nothing
         }
 
+        override fun isLongPressDragEnabled(): Boolean {
+            return dragStartDelayMs == null
+        }
+
         override fun onSelectedChanged(viewHolder: RecyclerView.ViewHolder?, actionState: Int) {
             super.onSelectedChanged(viewHolder, actionState)
             if (actionState == ItemTouchHelper.ACTION_STATE_DRAG) onSelected(viewHolder)
@@ -130,7 +140,62 @@ fun RecyclerView.onItemMoved(
         }
     }
 
-    (ItemTouchHelper(helper)).attachToRecyclerView(this)
+    val itemTouchHelper = ItemTouchHelper(helper)
+    itemTouchHelper.attachToRecyclerView(this)
+    if (dragStartDelayMs != null) {
+        addOnItemTouchListener(DelayedDragStartListener(this, itemTouchHelper, dragStartDelayMs, getIsSelectable))
+    }
+}
+
+/**
+ * Starts a drag after the finger stays still on an item for [delayMs],
+ * shorter than the system long press. Moving earlier keeps normal scrolling.
+ */
+private class DelayedDragStartListener(
+    private val recyclerView: RecyclerView,
+    private val itemTouchHelper: ItemTouchHelper,
+    private val delayMs: Long,
+    private val getIsSelectable: (RecyclerView.ViewHolder?) -> Boolean,
+) : RecyclerView.SimpleOnItemTouchListener() {
+
+    private val touchSlop = ViewConfiguration.get(recyclerView.context).scaledTouchSlop
+    private var downX = 0f
+    private var downY = 0f
+    private var pending: Runnable? = null
+
+    override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                cancel()
+                val child = rv.findChildViewUnder(e.x, e.y) ?: return false
+                val holder = rv.getChildViewHolder(child)
+                if (!getIsSelectable(holder)) return false
+                downX = e.x
+                downY = e.y
+                pending = Runnable {
+                    pending = null
+                    if (holder.bindingAdapterPosition != RecyclerView.NO_POSITION) {
+                        child.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                        itemTouchHelper.startDrag(holder)
+                    }
+                }.also { recyclerView.postDelayed(it, delayMs) }
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (abs(e.x - downX) > touchSlop || abs(e.y - downY) > touchSlop) cancel()
+            }
+            MotionEvent.ACTION_UP,
+            MotionEvent.ACTION_CANCEL,
+            MotionEvent.ACTION_POINTER_DOWN,
+            -> cancel()
+        }
+        // Only observes, ItemTouchHelper takes over the gesture once the drag starts.
+        return false
+    }
+
+    private fun cancel() {
+        pending?.let(recyclerView::removeCallbacks)
+        pending = null
+    }
 }
 
 fun RecyclerView.onItemSwiped(

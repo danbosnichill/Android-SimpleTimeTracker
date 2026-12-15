@@ -49,6 +49,7 @@ import com.example.util.simpletimetracker.navigation.params.screen.ChangeRunning
 import com.example.util.simpletimetracker.navigation.params.screen.ChangeShortcutParams
 import com.example.util.simpletimetracker.navigation.params.screen.DefaultTypesSelectionDialogParams
 import com.example.util.simpletimetracker.navigation.params.screen.PomodoroParams
+import com.example.util.simpletimetracker.navigation.params.screen.CardOrderDialogParams
 import com.example.util.simpletimetracker.navigation.params.screen.QuickGoalDialogParams
 import com.example.util.simpletimetracker.navigation.params.screen.RecordTagSelectionParams
 import com.example.util.simpletimetracker.navigation.params.screen.StandardDialogParams
@@ -169,6 +170,11 @@ class RunningRecordsViewModel @Inject constructor(
             is RunningRecordTypeSpecialViewData.Type.Pomodoro -> {
                 delayDataLoad = true
                 router.navigate(PomodoroParams)
+            }
+            is RunningRecordTypeSpecialViewData.Type.Reorder -> viewModelScope.launch {
+                // Starts from the order currently shown, saving switches the order to manual.
+                val currentOrder = prefsInteractor.getCardOrder()
+                router.navigate(CardOrderDialogParams(CardOrderDialogParams.Type.RecordType(currentOrder)))
             }
         }
     }
