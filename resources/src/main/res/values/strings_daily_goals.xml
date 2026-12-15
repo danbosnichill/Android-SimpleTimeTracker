@@ -15,8 +15,8 @@
     <string name="widget_goals_name" translatable="false">Daily goals</string>
     <string name="widget_goals_description" translatable="false">Today\'s goals. Tap a goal to start or stop its stopwatch.</string>
     <string name="widget_goals_title" translatable="false">Today</string>
-    <string name="widget_goals_empty" translatable="false">No goals yet. Tap + to add one.</string>
-    <string name="widget_goals_add" translatable="false">Add goal</string>
+    <string name="widget_goals_empty" translatable="false">No goals yet. Tap the pencil to add one.</string>
+    <string name="widget_goals_manage" translatable="false">Manage goals</string>
     <string name="widget_goals_of_target" translatable="false">of %1$s</string>
     <string name="widget_goals_reached" translatable="false">Goal reached</string>
     <string name="widget_goals_no_target" translatable="false">No target</string>

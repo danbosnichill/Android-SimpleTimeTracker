@@ -78,3 +78,6 @@ const val EXTRA_SHIFT = "extra_shift" // days from today, 0 - today, -1 - yester
 const val EXTRA_FILTER_TYPE = "extra_filter_type" // activity, category, record_tag
 
 const val DELAY_DATA_LOAD_MS = 300L // Same as @integer/screen_animation_time
+
+// Boolean intent extra for MainActivity: show the main (goals) tab with nothing on top. Daily goals widget.
+const val OPEN_GOALS_TAB_EXTRA = "com.example.util.simpletimetracker.extra.OPEN_GOALS_TAB"

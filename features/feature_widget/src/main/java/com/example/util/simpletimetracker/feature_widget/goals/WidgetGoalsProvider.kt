@@ -14,10 +14,10 @@ import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
 import com.example.util.simpletimetracker.core.extension.allowDiskRead
+import com.example.util.simpletimetracker.core.utils.OPEN_GOALS_TAB_EXTRA
 import com.example.util.simpletimetracker.core.utils.PendingIntents
 import com.example.util.simpletimetracker.feature_widget.R
 import com.example.util.simpletimetracker.feature_widget.common.WidgetTypeClickManager
-import com.example.util.simpletimetracker.navigation.params.screen.QuickGoalDialogParams
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -129,11 +129,11 @@ class WidgetGoalsProvider : AppWidgetProvider() {
         )
         views.setPendingIntentTemplate(R.id.lvWidgetGoals, clickPendingIntent)
 
-        // "+" opens the app with the quick add goal dialog, the header opens the app.
-        getAppPendingIntent(context, requestCode = REQUEST_ADD, openQuickGoal = true)
-            ?.let { views.setOnClickPendingIntent(R.id.btnWidgetGoalsAdd, it) }
-        getAppPendingIntent(context, requestCode = REQUEST_OPEN, openQuickGoal = false)
-            ?.let { views.setOnClickPendingIntent(R.id.containerWidgetGoalsHeader, it) }
+                // Pencil button and header: open the app on the goals screen (add, edit, archive, reorder).
+        getOpenGoalsPendingIntent(context)?.let {
+            views.setOnClickPendingIntent(R.id.btnWidgetGoalsManage, it)
+            views.setOnClickPendingIntent(R.id.containerWidgetGoalsHeader, it)
+        }
 
         return views
     }
@@ -161,20 +161,16 @@ class WidgetGoalsProvider : AppWidgetProvider() {
         update(context, manager, ids)
     }
 
-    private fun getAppPendingIntent(
-        context: Context,
-        requestCode: Int,
-        openQuickGoal: Boolean,
-    ): PendingIntent? {
+    private fun getOpenGoalsPendingIntent(context: Context): PendingIntent? {
         val intent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
         // CLEAR_TOP + SINGLE_TOP delivers the extra to an already running MainActivity (onNewIntent).
         intent.addFlags(
             Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP,
         )
-        if (openQuickGoal) intent.putExtra(QuickGoalDialogParams.EXTRA_OPEN_QUICK_GOAL, true)
+        intent.putExtra(OPEN_GOALS_TAB_EXTRA, true)
         return PendingIntent.getActivity(
             context,
-            requestCode,
+            REQUEST_OPEN,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
@@ -229,7 +225,6 @@ class WidgetGoalsProvider : AppWidgetProvider() {
         private const val REFRESH_ACTION =
             "com.example.util.simpletimetracker.feature_widget.goals.REFRESH_ACTION"
 
-        private const val REQUEST_ADD = 1_000_001
         private const val REQUEST_OPEN = 1_000_002
         private const val REQUEST_REFRESH = 1_000_003
         private const val MINUTE_MS = 60_000L
