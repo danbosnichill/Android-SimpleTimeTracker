@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One archived goal suggested in the quick goal dialog. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="48dp"
+    android:orientation="horizontal">
+
+    <FrameLayout
+        android:id="@+id/containerQuickGoalArchivedIcon"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:background="@drawable/circle_drawable">
+
+        <com.example.util.simpletimetracker.feature_views.IconView
+            android:id="@+id/ivQuickGoalArchivedIcon"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="7dp" />
+
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvQuickGoalArchivedName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="?appTextPrimaryColor"
+            android:textSize="15sp"
+            tools:text="Read a book" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvQuickGoalArchivedTarget"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:textColor="?appTextHintColor"
+            android:textSize="12sp"
+            tools:text="30 min per day" />
+
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnQuickGoalArchivedRestore"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/quick_goal_restore"
+        android:textAllCaps="false"
+        android:textColor="?appTextPrimaryColor"
+        app:icon="@drawable/ic_unarchive_24px"
+        app:iconGravity="textStart"
+        app:iconTint="?appTextPrimaryColor" />
+
+</LinearLayout>

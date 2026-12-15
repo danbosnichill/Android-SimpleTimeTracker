@@ -9,6 +9,7 @@ import com.example.util.simpletimetracker.core.base.SingleLiveEvent
 import com.example.util.simpletimetracker.core.extension.set
 import com.example.util.simpletimetracker.core.extension.toParams
 import com.example.util.simpletimetracker.core.interactor.AutoGoalStyleInteractor
+import com.example.util.simpletimetracker.core.interactor.GoalNameMatcher
 import com.example.util.simpletimetracker.core.interactor.SnackBarMessageNavigationInteractor
 import com.example.util.simpletimetracker.core.mapper.ColorMapper
 import com.example.util.simpletimetracker.core.mapper.IconMapper
@@ -55,6 +56,7 @@ class QuickGoalViewModel @Inject constructor(
     private val prefsInteractor: PrefsInteractor,
     private val iconMapper: IconMapper,
     private val colorMapper: ColorMapper,
+    private val goalNameMatcher: GoalNameMatcher,
 ) : BaseViewModel() {
 
     private val params: QuickGoalDialogParams =
@@ -69,6 +71,8 @@ class QuickGoalViewModel @Inject constructor(
     val preview: LiveData<Preview> = MutableLiveData()
     val saveEnabled: LiveData<Boolean> = MutableLiveData(true)
     val close: SingleLiveEvent<Unit> = SingleLiveEvent()
+    /** New goals only: archived goals with a similar name, closest first, at most 3. */
+    val archivedMatches: LiveData<List<ArchivedMatch>> = MutableLiveData(emptyList())
 
     private var name: String = ""
     private var minutesText: String = ""
@@ -78,6 +82,7 @@ class QuickGoalViewModel @Inject constructor(
     private var existingDailyGoal: RecordTypeGoal? = null
     private var usedIcons: Set<String> = emptySet()
     private var previewJob: Job? = null
+    private var archivedTypes: List<RecordType> = emptyList()
 
     init {
         viewModelScope.launch { initialize() }
@@ -92,6 +97,22 @@ class QuickGoalViewModel @Inject constructor(
             delay(PREVIEW_DEBOUNCE_MS)
             icon = withContext(Dispatchers.Default) { autoGoalStyleInteractor.pickIcon(text, usedIcons) }
             updatePreview()
+            updateArchivedMatches()
+        }
+    }
+
+    // Brings back an archived goal with its history, icon, color and daily target, instead of a new one.
+    fun onRestoreArchivedClick(id: Long) {
+        if (isEditMode) return
+        val type = archivedTypes.firstOrNull { it.id == id } ?: return
+        saveEnabled.set(false)
+        viewModelScope.launch {
+            previewJob?.cancel()
+            recordTypeInteractor.restore(id)
+            externalViewsInteractor.onRestoreFromArchive(RecordTypeGoal.IdData.Type(id))
+            updateRunningRecordsInteractor.sendFullUpdate()
+            snackBarMessageNavigationInteractor.showMessage(R.string.quick_goal_restored, type.name)
+            close.set(Unit)
         }
     }
 
@@ -173,6 +194,7 @@ class QuickGoalViewModel @Inject constructor(
             minutesText = existingDailyGoal?.type?.value?.div(60)?.toString().orEmpty()
         } else {
             val existing = recordTypeInteractor.getAll()
+            archivedTypes = existing.filter(RecordType::hidden)
             usedIcons = existing.map(RecordType::icon).toSet()
             icon = withContext(Dispatchers.Default) { autoGoalStyleInteractor.pickIcon("", usedIcons) }
             color = autoGoalStyleInteractor.pickColor(existing)
@@ -253,6 +275,26 @@ class QuickGoalViewModel @Inject constructor(
         )
     }
 
+    private suspend fun updateArchivedMatches() {
+        if (isEditMode || archivedTypes.isEmpty()) return
+        val matches = withContext(Dispatchers.Default) {
+            goalNameMatcher.findClosest(name, archivedTypes, RecordType::name)
+        }
+        val isDarkTheme = prefsInteractor.getDarkMode()
+        archivedMatches.set(
+            matches.map { (type, _) ->
+                ArchivedMatch(
+                    id = type.id,
+                    name = type.name,
+                    icon = iconMapper.mapIcon(type.icon),
+                    color = colorMapper.mapToColorInt(type.color, isDarkTheme),
+                    iconColor = colorMapper.toIconColor(isDarkTheme),
+                    targetMinutes = findDailyGoal(type.id)?.type?.value?.div(60),
+                )
+            },
+        )
+    }
+
     private fun updatePreview() = viewModelScope.launch {
         val isDarkTheme = prefsInteractor.getDarkMode()
         preview.set(
@@ -268,6 +310,15 @@ class QuickGoalViewModel @Inject constructor(
     data class InitialState(
         val name: String,
         val minutes: String,
+    )
+
+    data class ArchivedMatch(
+        val id: Long,
+        val name: String,
+        val icon: RecordTypeIcon,
+        val color: Int,
+        val iconColor: Int,
+        val targetMinutes: Long?,
     )
 
     data class Preview(

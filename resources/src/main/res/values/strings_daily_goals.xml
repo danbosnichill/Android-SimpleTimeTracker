@@ -11,6 +11,11 @@
     <string name="quick_goal_more_options" translatable="false">More options</string>
     <string name="quick_goal_empty_name" translatable="false">Describe your goal first</string>
     <string name="quick_goal_archived" translatable="false">Goal archived</string>
+    <string name="quick_goal_similar_archived" translatable="false">Similar archived goals</string>
+    <string name="quick_goal_similar_archived_hint" translatable="false">Restore one to keep its history, or save to create a new goal.</string>
+    <string name="quick_goal_restore" translatable="false">Restore</string>
+    <string name="quick_goal_restored" translatable="false">Restored \u201c%1$s\u201d</string>
+    <string name="quick_goal_archived_target" translatable="false">%1$d min per day</string>
 
     <string name="widget_goals_name" translatable="false">Daily goals</string>
     <string name="widget_goals_description" translatable="false">Today\'s goals. Tap a goal to start or stop its stopwatch.</string>

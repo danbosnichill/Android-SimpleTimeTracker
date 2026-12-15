@@ -13,8 +13,16 @@ class SnackBarMessageNavigationInteractor @Inject constructor(
 ) {
 
     fun showMessage(stringResId: Int) {
+        showMessage(resourceRepo.getString(stringResId))
+    }
+
+    fun showMessage(stringResId: Int, vararg args: Any) {
+        showMessage(resourceRepo.getString(stringResId, *args))
+    }
+
+    private fun showMessage(message: String) {
         val params = SnackBarParams(
-            message = resourceRepo.getString(stringResId),
+            message = message,
             duration = SnackBarParams.Duration.Short,
             marginBottomDp = resourceRepo.getDimenInDp(R.dimen.button_height),
         )
