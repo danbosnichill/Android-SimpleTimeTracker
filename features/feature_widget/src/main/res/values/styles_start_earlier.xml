@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Floats over the home screen, opened from the daily goals widget. -->
+    <style name="WidgetStartEarlierTheme" parent="Theme.MaterialComponents.DayNight.Dialog">
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowMinWidthMajor">88%</item>
+        <item name="android:windowMinWidthMinor">88%</item>
+        <item name="colorPrimary">#FF26A69A</item>
+        <item name="colorSecondary">#FF26A69A</item>
+        <item name="colorOnSecondary">#FFFFFFFF</item>
+    </style>
+</resources>

@@ -46,6 +46,16 @@
             android:excludeFromRecents="true"
             android:noHistory="true" />
 
+        <!-- Empty task affinity: shows over the home screen without bringing the app forward. -->
+        <activity
+            android:name=".goals.WidgetStartEarlierActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/WidgetStartEarlierTheme"
+            android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".common.WidgetErrorActivity"
             android:documentLaunchMode="intoExisting"
