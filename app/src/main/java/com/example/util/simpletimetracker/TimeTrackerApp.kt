@@ -36,7 +36,7 @@ class TimeTrackerApp : Application() {
                 StrictMode.ThreadPolicy.Builder()
                     .detectAll()
                     .penaltyLog()
-                    .penaltyDialog()
+                    // No dialog: this debug build is installed for everyday use, violations are only logged.
                     .build(),
             )
             StrictMode.setVmPolicy(
