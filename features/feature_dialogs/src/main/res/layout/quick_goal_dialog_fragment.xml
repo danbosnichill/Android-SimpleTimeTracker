@@ -66,6 +66,42 @@
 
     </com.google.android.material.textfield.TextInputLayout>
 
+    <!-- New goals: archived goals with a similar name, filled in QuickGoalDialogFragment. -->
+    <LinearLayout
+        android:id="@+id/containerQuickGoalArchivedMatches"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/edit_screen_margin_horizontal"
+        android:layout_marginTop="8dp"
+        android:orientation="vertical"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/quick_goal_similar_archived"
+            android:textColor="?appTextPrimaryColor"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/quick_goal_similar_archived_hint"
+            android:textColor="?appTextHintColor"
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:id="@+id/containerQuickGoalArchivedList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="vertical" />
+
+    </LinearLayout>
+
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/inputQuickGoalMinutes"
         style="@style/ChangeItemInputField"

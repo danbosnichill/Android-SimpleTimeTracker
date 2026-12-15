@@ -1,5 +1,6 @@
 package com.example.util.simpletimetracker.feature_dialogs.quickGoal.view
 
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -20,6 +21,7 @@ import com.example.util.simpletimetracker.feature_views.extension.setOnClick
 import com.example.util.simpletimetracker.navigation.params.screen.ARGS_PARAMS
 import com.example.util.simpletimetracker.navigation.params.screen.QuickGoalDialogParams
 import dagger.hilt.android.AndroidEntryPoint
+import com.example.util.simpletimetracker.feature_dialogs.databinding.QuickGoalArchivedItemBinding
 import com.example.util.simpletimetracker.feature_dialogs.databinding.QuickGoalDialogFragmentBinding as Binding
 
 @AndroidEntryPoint
@@ -81,7 +83,25 @@ class QuickGoalDialogFragment : BaseBottomSheetFragment<Binding>() {
             }
         }
         saveEnabled.observe { binding.btnQuickGoalSave.isEnabled = it }
+        archivedMatches.observe(::setArchivedMatches)
         close.observeOnce(viewLifecycleOwner) { dismiss() }
+    }
+
+    private fun setArchivedMatches(matches: List<QuickGoalViewModel.ArchivedMatch>) = with(binding) {
+        containerQuickGoalArchivedList.removeAllViews()
+        containerQuickGoalArchivedMatches.isVisible = matches.isNotEmpty()
+        matches.forEach { match ->
+            val item = QuickGoalArchivedItemBinding.inflate(layoutInflater, containerQuickGoalArchivedList, true)
+            item.containerQuickGoalArchivedIcon.backgroundTintList = ColorStateList.valueOf(match.color)
+            item.ivQuickGoalArchivedIcon.itemIcon = match.icon
+            item.ivQuickGoalArchivedIcon.itemIconColor = match.iconColor
+            item.tvQuickGoalArchivedName.text = match.name
+            item.tvQuickGoalArchivedTarget.isVisible = match.targetMinutes != null
+            match.targetMinutes?.let {
+                item.tvQuickGoalArchivedTarget.text = getString(R.string.quick_goal_archived_target, it.toInt())
+            }
+            item.btnQuickGoalArchivedRestore.setOnClick { viewModel.onRestoreArchivedClick(match.id) }
+        }
     }
 
     companion object {
