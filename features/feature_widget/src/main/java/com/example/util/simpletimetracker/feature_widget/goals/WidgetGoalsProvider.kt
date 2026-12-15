@@ -8,6 +8,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.View
@@ -72,7 +73,7 @@ class WidgetGoalsProvider : AppWidgetProvider() {
 
     override fun onDisabled(context: Context?) {
         super.onDisabled(context)
-        context?.let { scheduleRefresh(it, enabled = false) }
+        context?.let { scheduleRefresh(it, delayMs = null) }
     }
 
     private fun update(
@@ -92,8 +93,9 @@ class WidgetGoalsProvider : AppWidgetProvider() {
             // Reloads the rows through WidgetGoalsService.
             runCatching { appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetIds, R.id.lvWidgetGoals) }
 
-            // Progress bars and "goal reached" don't tick by themselves, refresh while something runs.
-            scheduleRefresh(context, enabled = data?.items?.any { it.isRunning } == true)
+            // Times, progress bars and "goal reached" don't tick by themselves,
+            // refresh when a running goal reaches its next whole minute.
+            scheduleRefresh(context, delayMs = getNextMinuteDelay(data))
         }
     }
 
@@ -178,7 +180,15 @@ class WidgetGoalsProvider : AppWidgetProvider() {
         )
     }
 
-    private fun scheduleRefresh(context: Context, enabled: Boolean) {
+    private fun getNextMinuteDelay(data: WidgetGoalsDataInteractor.Data?): Long? {
+        return data?.items
+            ?.filter { it.isRunning }
+            ?.minOfOrNull { MINUTE_MS - it.todayMs.coerceAtLeast(0) % MINUTE_MS }
+            // Small margin so the shown minute has surely changed when the widget reloads.
+            ?.plus(REFRESH_MARGIN_MS)
+    }
+
+    private fun scheduleRefresh(context: Context, delayMs: Long?) {
         val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
         val intent = Intent(context, WidgetGoalsProvider::class.java).setAction(REFRESH_ACTION)
         val pendingIntent = PendingIntent.getBroadcast(
@@ -187,15 +197,25 @@ class WidgetGoalsProvider : AppWidgetProvider() {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        if (enabled) {
-            // Inexact and non-waking: only refreshes while the device is awake.
-            alarmManager.set(
-                AlarmManager.ELAPSED_REALTIME,
-                SystemClock.elapsedRealtime() + REFRESH_INTERVAL_MS,
-                pendingIntent,
-            )
-        } else {
+        if (delayMs == null) {
             alarmManager.cancel(pendingIntent)
+            return
+        }
+        val triggerAt = SystemClock.elapsedRealtime() + delayMs
+        // Non-waking: nothing refreshes while the screen is off, a missed refresh runs when it turns on.
+        // Exact when allowed (the app asks for it for goal notifications), so "40m" turns into "41m" on time.
+        val canBeExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
+        runCatching {
+            if (canBeExact) {
+                alarmManager.setExact(AlarmManager.ELAPSED_REALTIME, triggerAt, pendingIntent)
+            } else {
+                // Without the "Alarms & reminders" permission the system may deliver this
+                // up to ~75% of the delay late (a shorter setWindow() is not honoured either).
+                alarmManager.set(AlarmManager.ELAPSED_REALTIME, triggerAt, pendingIntent)
+            }
+        }.onFailure {
+            Timber.e(it)
+            alarmManager.set(AlarmManager.ELAPSED_REALTIME, triggerAt, pendingIntent)
         }
     }
 
@@ -212,6 +232,7 @@ class WidgetGoalsProvider : AppWidgetProvider() {
         private const val REQUEST_ADD = 1_000_001
         private const val REQUEST_OPEN = 1_000_002
         private const val REQUEST_REFRESH = 1_000_003
-        private const val REFRESH_INTERVAL_MS = 60_000L
+        private const val MINUTE_MS = 60_000L
+        private const val REFRESH_MARGIN_MS = 500L
     }
 }

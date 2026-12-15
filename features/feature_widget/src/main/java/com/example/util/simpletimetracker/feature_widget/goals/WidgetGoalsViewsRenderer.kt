@@ -5,7 +5,6 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Build
-import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
 import com.example.util.simpletimetracker.core.mapper.ColorMapper
@@ -52,19 +51,13 @@ class WidgetGoalsViewsRenderer @Inject constructor(
             views.setViewVisibility(R.id.tvWidgetGoalTarget, View.VISIBLE)
         }
 
-        // Time spent today: a live stopwatch while running, static text otherwise.
+        // Time spent today, always as "40m" / "1h 05m". While running, WidgetGoalsProvider
+        // refreshes the widget when the next whole minute is reached.
+        views.setTextViewText(R.id.tvWidgetGoalTime, formatDuration(item.todayMs))
         if (item.isRunning) {
-            val base = SystemClock.elapsedRealtime() - item.todayMs
-            views.setChronometer(R.id.chWidgetGoalTimer, base, null, true)
-            views.setViewVisibility(R.id.chWidgetGoalTimer, View.VISIBLE)
-            views.setViewVisibility(R.id.tvWidgetGoalTime, View.GONE)
             views.setImageViewResource(R.id.ivWidgetGoalAction, R.drawable.ic_widget_goal_stop)
             views.setInt(R.id.containerWidgetGoalItem, "setBackgroundResource", R.drawable.bg_widget_goal_row_running)
         } else {
-            views.setChronometer(R.id.chWidgetGoalTimer, SystemClock.elapsedRealtime(), null, false)
-            views.setViewVisibility(R.id.chWidgetGoalTimer, View.GONE)
-            views.setTextViewText(R.id.tvWidgetGoalTime, formatDuration(item.todayMs))
-            views.setViewVisibility(R.id.tvWidgetGoalTime, View.VISIBLE)
             views.setImageViewResource(R.id.ivWidgetGoalAction, R.drawable.ic_widget_goal_play)
             views.setInt(R.id.containerWidgetGoalItem, "setBackgroundResource", R.drawable.bg_widget_goal_row)
         }
