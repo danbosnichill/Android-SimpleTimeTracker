@@ -1,7 +1,8 @@
 package com.example.util.simpletimetracker
 
 object Base {
-    const val applicationId = "com.razeeman.util.simpletimetracker"
+    // Own id so this fork installs next to the original Simple Time Tracker.
+    const val applicationId = "com.dailygoals.timetracker"
     const val namespace = "com.example.util.simpletimetracker"
 
     // Raise by 2 to account for wear version code.

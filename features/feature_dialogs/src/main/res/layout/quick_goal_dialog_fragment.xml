@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?appDialogBackground"
+    android:orientation="vertical"
+    android:theme="?appCurrentTheme">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginTop="8dp"
+        android:src="@drawable/dialog_arrow"
+        android:tint="?appContrastColor" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvQuickGoalTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/edit_screen_margin_horizontal"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:textColor="?appTextPrimaryColor"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        tools:text="@string/quick_goal_title_new" />
+
+    <com.example.util.simpletimetracker.feature_views.RecordTypeView
+        android:id="@+id/previewQuickGoal"
+        style="@style/RecordTypeItem"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="12dp"
+        app:itemColor="?appUntrackedColor"
+        tools:itemName="Read a book" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvQuickGoalAutoStyleHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:text="@string/quick_goal_auto_style_hint"
+        android:textColor="?appTextHintColor"
+        android:textSize="12sp" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inputQuickGoalName"
+        style="@style/ChangeItemInputField"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/edit_screen_margin_horizontal"
+        android:layout_marginTop="12dp"
+        app:errorIconDrawable="@null">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etQuickGoalName"
+            style="@style/ChangeItemNameEditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/quick_goal_description_hint"
+            android:imeOptions="actionNext"
+            android:inputType="textCapSentences" />
+
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inputQuickGoalMinutes"
+        style="@style/ChangeItemInputField"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/edit_screen_margin_horizontal"
+        android:layout_marginTop="8dp"
+        app:errorIconDrawable="@null">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etQuickGoalMinutes"
+            style="@style/ChangeItemNameEditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/quick_goal_minutes_hint"
+            android:imeOptions="actionDone"
+            android:inputType="number"
+            android:maxLength="4" />
+
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <LinearLayout
+        android:id="@+id/containerQuickGoalEditButtons"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/edit_screen_margin_horizontal"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnQuickGoalArchive"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/quick_goal_archive"
+            android:textColor="?appTextHintColor"
+            app:icon="@drawable/archive"
+            app:iconGravity="textStart"
+            app:iconTint="?appTextHintColor" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnQuickGoalMoreOptions"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/quick_goal_more_options"
+            android:textColor="?appTextHintColor" />
+
+    </LinearLayout>
+
+    <View
+        style="@style/EditScreenDivider"
+        android:layout_width="match_parent"
+        android:layout_marginTop="8dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnQuickGoalSave"
+        style="@style/AppButtonActive"
+        android:layout_width="match_parent"
+        android:layout_marginHorizontal="@dimen/edit_screen_margin_horizontal"
+        android:text="@string/quick_goal_save" />
+
+</LinearLayout>

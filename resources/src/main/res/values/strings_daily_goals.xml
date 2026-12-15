@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Daily goals customisation. English only for now. -->
+    <string name="quick_goal_title_new" translatable="false">New daily goal</string>
+    <string name="quick_goal_title_edit" translatable="false">Edit daily goal</string>
+    <string name="quick_goal_description_hint" translatable="false">What do you want to do?</string>
+    <string name="quick_goal_minutes_hint" translatable="false">Minutes per day (optional)</string>
+    <string name="quick_goal_auto_style_hint" translatable="false">Icon and color are picked for you</string>
+    <string name="quick_goal_save" translatable="false">Save</string>
+    <string name="quick_goal_archive" translatable="false">Archive</string>
+    <string name="quick_goal_more_options" translatable="false">More options</string>
+    <string name="quick_goal_empty_name" translatable="false">Describe your goal first</string>
+    <string name="quick_goal_archived" translatable="false">Goal archived</string>
+
+    <string name="widget_goals_name" translatable="false">Daily goals</string>
+    <string name="widget_goals_description" translatable="false">Today\'s goals. Tap a goal to start or stop its stopwatch.</string>
+    <string name="widget_goals_title" translatable="false">Today</string>
+    <string name="widget_goals_empty" translatable="false">No goals yet. Tap + to add one.</string>
+    <string name="widget_goals_add" translatable="false">Add goal</string>
+    <string name="widget_goals_of_target" translatable="false">of %1$s</string>
+    <string name="widget_goals_reached" translatable="false">Goal reached</string>
+    <string name="widget_goals_no_target" translatable="false">No target</string>
+</resources>

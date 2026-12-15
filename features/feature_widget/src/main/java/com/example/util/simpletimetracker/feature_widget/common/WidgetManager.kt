@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import com.example.util.simpletimetracker.domain.widget.model.WidgetType
+import com.example.util.simpletimetracker.feature_widget.goals.WidgetGoalsProvider
 import com.example.util.simpletimetracker.feature_widget.grid.WidgetGridProvider
 import com.example.util.simpletimetracker.feature_widget.quickSettings.WidgetQuickSettingsProvider
 import com.example.util.simpletimetracker.feature_widget.single.WidgetSingleProvider
@@ -63,15 +64,17 @@ class WidgetManager @Inject constructor(
             .takeUnless { it.isEmpty() }
             ?: WidgetType.entries
 
-        val providers = widgetsToUpdate.map { type ->
+        val providers = widgetsToUpdate.flatMap { type ->
             when (type) {
-                WidgetType.RECORD_TYPE -> WidgetSingleProvider::class.java
-                WidgetType.GRID -> WidgetGridProvider::class.java
-                WidgetType.UNIVERSAL -> WidgetUniversalProvider::class.java
-                WidgetType.STATISTICS_CHART -> WidgetStatisticsChartProvider::class.java
-                WidgetType.QUICK_SETTINGS -> WidgetQuickSettingsProvider::class.java
+                WidgetType.RECORD_TYPE -> listOf(WidgetSingleProvider::class.java)
+                // The daily goals widget shows the same data as the grid (types, timers, daily goals),
+                // so it is refreshed on every grid update.
+                WidgetType.GRID -> listOf(WidgetGridProvider::class.java, WidgetGoalsProvider::class.java)
+                WidgetType.UNIVERSAL -> listOf(WidgetUniversalProvider::class.java)
+                WidgetType.STATISTICS_CHART -> listOf(WidgetStatisticsChartProvider::class.java)
+                WidgetType.QUICK_SETTINGS -> listOf(WidgetQuickSettingsProvider::class.java)
             }
-        }
+        }.distinct()
 
         providers.forEach { provider ->
             val intent = Intent(context, provider)

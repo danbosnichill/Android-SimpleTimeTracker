@@ -1,3 +1,24 @@
+# Daily Goals (fork of Simple Time Tracker)
+
+This is a modified version of [Simple Time Tracker](https://github.com/Razeeman/Android-SimpleTimeTracker)
+by Razeeman, licensed under GPL-3.0 (see `LICENSE.md`). Changes in this fork (December 2026):
+
+- **Quick goal dialog.** Adding a goal (the "+" card on the main screen) asks only for a description and an
+  optional number of minutes per day. Icon and color are picked automatically
+  (`core/.../interactor/AutoGoalStyleInteractor.kt`). Long-press a goal to rename it, change its minutes or
+  delete it; "More options" opens the original full editor.
+- **"Daily goals" home screen widget** (`features/feature_widget/.../goals/`). Lists every goal with today's
+  time, a progress bar toward its daily target and a live stopwatch while running. Tap a goal to start or stop
+  it; "+" opens the quick goal dialog.
+- Own application id (`com.dailygoals.timetracker`) and name ("Daily Goals"), so it installs next to the
+  original app.
+
+Build: open the project in Android Studio (or run `./gradlew :app:assemblePlayDebug` with JDK 17+ and the
+Android SDK installed), then install on your phone. Add the widget from the launcher's widget picker under
+"Daily Goals".
+
+---
+
 <h1 align="center">
     <img src="metadata/en-US/images/icon_round.png" alt="icon" height="128" width="128"/>
     <br>

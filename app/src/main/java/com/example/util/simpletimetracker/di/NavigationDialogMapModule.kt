@@ -14,6 +14,7 @@ import com.example.util.simpletimetracker.feature_dialogs.duration.view.Duration
 import com.example.util.simpletimetracker.feature_dialogs.emojiSelection.view.EmojiSelectionDialogFragment
 import com.example.util.simpletimetracker.feature_dialogs.helpDialog.HelpDialogFragment
 import com.example.util.simpletimetracker.feature_dialogs.optionsDialog.OptionsListDialogFragment
+import com.example.util.simpletimetracker.feature_dialogs.quickGoal.view.QuickGoalDialogFragment
 import com.example.util.simpletimetracker.feature_dialogs.recordQuickActions.view.RecordQuickActionsDialogFragment
 import com.example.util.simpletimetracker.feature_dialogs.recordTagSelection.RecordTagSelectionDialogFragment
 import com.example.util.simpletimetracker.feature_dialogs.recordTagValueSelection.view.RecordTagValueSelectionDialogFragment
@@ -49,6 +50,7 @@ import com.example.util.simpletimetracker.navigation.params.screen.HelpDialogPar
 import com.example.util.simpletimetracker.navigation.params.screen.OptionsListParams
 import com.example.util.simpletimetracker.navigation.params.screen.PartialRestoreParams
 import com.example.util.simpletimetracker.navigation.params.screen.PomodoroSettingsParams
+import com.example.util.simpletimetracker.navigation.params.screen.QuickGoalDialogParams
 import com.example.util.simpletimetracker.navigation.params.screen.RecordQuickActionsParams
 import com.example.util.simpletimetracker.navigation.params.screen.RecordTagSelectionParams
 import com.example.util.simpletimetracker.navigation.params.screen.RecordTagValueSelectionParams
@@ -85,6 +87,16 @@ class NavigationDialogMapModule {
         return NavigationData(
             R.id.dateTimeDialog,
             bundleCreatorDelegate(DateTimeDialogFragment::createBundle),
+        )
+    }
+
+    @IntoMap
+    @Provides
+    @ScreenKey(QuickGoalDialogParams::class)
+    fun quickGoalDialog(): NavigationData {
+        return NavigationData(
+            R.id.quickGoalDialogFragment,
+            bundleCreatorDelegate(QuickGoalDialogFragment::createBundle),
         )
     }
 
