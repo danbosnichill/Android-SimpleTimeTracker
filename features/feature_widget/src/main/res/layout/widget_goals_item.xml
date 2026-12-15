@@ -110,11 +110,21 @@
 
     </FrameLayout>
 
+    <!-- Opens the "start earlier" dialog, has its own fill-in intent. -->
+    <ImageView
+        android:id="@+id/ivWidgetGoalEarlier"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:layout_marginStart="4dp"
+        android:contentDescription="@string/start_earlier_description"
+        android:padding="7dp"
+        android:src="@drawable/ic_widget_goal_earlier" />
+
     <ImageView
         android:id="@+id/ivWidgetGoalAction"
         android:layout_width="22dp"
         android:layout_height="22dp"
-        android:layout_marginStart="6dp"
+        android:layout_marginStart="2dp"
         android:importantForAccessibility="no"
         android:src="@drawable/ic_widget_goal_play"
         tools:ignore="ContentDescription" />

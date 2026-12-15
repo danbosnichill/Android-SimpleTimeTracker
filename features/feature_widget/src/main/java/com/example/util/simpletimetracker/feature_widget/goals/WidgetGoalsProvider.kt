@@ -139,6 +139,11 @@ class WidgetGoalsProvider : AppWidgetProvider() {
     private suspend fun onItemClick(context: Context, intent: Intent) {
         val typeId = intent.getLongExtra(TYPE_ID_EXTRA, 0L)
         if (typeId == 0L) return
+        if (intent.getBooleanExtra(START_EARLIER_EXTRA, false)) {
+            runCatching { context.startActivity(WidgetStartEarlierActivity.getStartIntent(context, typeId)) }
+                .onFailure { Timber.e(it) }
+            return
+        }
         widgetTypeClickManager.onClick(
             context = context,
             recordTypeId = typeId,
@@ -197,6 +202,8 @@ class WidgetGoalsProvider : AppWidgetProvider() {
     companion object {
         const val TYPE_ID_EXTRA =
             "com.example.util.simpletimetracker.feature_widget.goals.typeIdExtra"
+        const val START_EARLIER_EXTRA =
+            "com.example.util.simpletimetracker.feature_widget.goals.startEarlierExtra"
         private const val ITEM_CLICK_ACTION =
             "com.example.util.simpletimetracker.feature_widget.goals.ITEM_CLICK_ACTION"
         private const val REFRESH_ACTION =

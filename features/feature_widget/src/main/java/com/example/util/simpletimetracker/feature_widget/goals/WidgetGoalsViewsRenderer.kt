@@ -72,6 +72,11 @@ class WidgetGoalsViewsRenderer @Inject constructor(
         // Click goes to the ListView's pending intent template in WidgetGoalsProvider.
         val fillInIntent = Intent().putExtra(WidgetGoalsProvider.TYPE_ID_EXTRA, item.id)
         views.setOnClickFillInIntent(R.id.containerWidgetGoalItem, fillInIntent)
+        // A child's fill-in intent wins over the row's: opens the "start earlier" dialog instead.
+        val earlierIntent = Intent()
+            .putExtra(WidgetGoalsProvider.TYPE_ID_EXTRA, item.id)
+            .putExtra(WidgetGoalsProvider.START_EARLIER_EXTRA, true)
+        views.setOnClickFillInIntent(R.id.ivWidgetGoalEarlier, earlierIntent)
 
         return views
     }
