@@ -35,13 +35,13 @@
         </LinearLayout>
 
         <ImageView
-            android:id="@+id/btnWidgetGoalsAdd"
+            android:id="@+id/btnWidgetGoalsManage"
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:background="@drawable/bg_widget_goals_add"
-            android:contentDescription="@string/widget_goals_add"
-            android:padding="6dp"
-            android:src="@drawable/ic_widget_goal_add" />
+            android:contentDescription="@string/widget_goals_manage"
+            android:padding="8dp"
+            android:src="@drawable/ic_widget_goal_manage" />
 
     </LinearLayout>
 

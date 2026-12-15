@@ -1,13 +1,17 @@
 package com.example.util.simpletimetracker.feature_main.view
 
+import android.content.Intent
 import android.graphics.ColorFilter
+import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.AttrRes
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.graphics.BlendModeColorFilterCompat
 import androidx.core.graphics.BlendModeCompat
+import androidx.core.util.Consumer
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.fragment.app.activityViewModels
@@ -21,6 +25,7 @@ import com.example.util.simpletimetracker.core.extension.changeDragSensitivity
 import com.example.util.simpletimetracker.core.extension.findRecycler
 import com.example.util.simpletimetracker.core.sharedViewModel.MainTabsViewModel
 import com.example.util.simpletimetracker.core.utils.InsetConfiguration
+import com.example.util.simpletimetracker.core.utils.OPEN_GOALS_TAB_EXTRA
 import com.example.util.simpletimetracker.core.utils.SHORTCUT_NAVIGATION_KEY
 import com.example.util.simpletimetracker.core.view.SafeFragmentStateAdapter
 import com.example.util.simpletimetracker.domain.extension.orZero
@@ -66,6 +71,24 @@ class MainFragment : BaseFragment<Binding>() {
     private var shortcutNavigationHandled = false
     private val mainPagePosition by lazy {
         mainTabsProvider.mainTab.let(mainTabsProvider::mapTabToPosition)
+    }
+    private val openGoalsTabListener = Consumer<Intent> { intent ->
+        if (!intent.getBooleanExtra(OPEN_GOALS_TAB_EXTRA, false)) return@Consumer
+        intent.removeExtra(OPEN_GOALS_TAB_EXTRA)
+        // MainActivity already closed what was on top. If the view was destroyed,
+        // it is recreated on the main tab anyway.
+        if (view != null) binding.mainPager.setCurrentItem(mainPagePosition, false)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Widget "manage goals" button while the app is already running.
+        (activity as? ComponentActivity)?.addOnNewIntentListener(openGoalsTabListener)
+    }
+
+    override fun onDestroy() {
+        (activity as? ComponentActivity)?.removeOnNewIntentListener(openGoalsTabListener)
+        super.onDestroy()
     }
 
     override fun initUi() {

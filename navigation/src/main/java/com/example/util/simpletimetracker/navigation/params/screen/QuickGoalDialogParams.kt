@@ -10,10 +10,4 @@ import kotlinx.parcelize.Parcelize
 @Parcelize
 data class QuickGoalDialogParams(
     val typeId: Long = 0,
-) : ScreenParams, Parcelable {
-
-    companion object {
-        /** Boolean intent extra for MainActivity: open the quick add goal dialog on launch. */
-        const val EXTRA_OPEN_QUICK_GOAL = "com.example.util.simpletimetracker.extra.OPEN_QUICK_GOAL"
-    }
-}
+) : ScreenParams, Parcelable
