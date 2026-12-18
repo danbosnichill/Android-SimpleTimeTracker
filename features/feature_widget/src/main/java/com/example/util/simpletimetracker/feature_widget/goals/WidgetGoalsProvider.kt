@@ -10,7 +10,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.PowerManager
 import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
@@ -178,9 +177,8 @@ class WidgetGoalsProvider : AppWidgetProvider() {
     }
 
     /**
-     * Refreshes while a goal runs, so its time stays at most ~3 minutes behind:
-     * - screen on: when the next whole minute is reached ("40m" -> "41m"),
-     * - screen off: every ~3 minutes, nobody sees the widget, fewer wake ups.
+     * Refreshes while a goal runs, when the next whole minute is reached ("40m" -> "41m"),
+     * screen on or off.
      * Wake up alarms: some devices hold non-wake up alarms back until the app is opened.
      * Nothing is scheduled when no goal is running.
      */
@@ -201,17 +199,11 @@ class WidgetGoalsProvider : AppWidgetProvider() {
             return
         }
 
-        val isScreenOn = context.getSystemService(PowerManager::class.java)?.isInteractive != false
         // Exact when allowed (the app asks for it for goal notifications). Otherwise the system
-        // may deliver up to ~75% of the delay late, so the screen off delay is shorter.
+        // may deliver up to ~75% of the delay late.
         val canBeExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
-        val extraMinutes = when {
-            isScreenOn -> 0
-            canBeExact -> SCREEN_OFF_EXTRA_MINUTES_EXACT
-            else -> SCREEN_OFF_EXTRA_MINUTES_INEXACT
-        }
         // Small margin so the shown minute has surely changed when the widget reloads.
-        val delayMs = nextMinuteMs + extraMinutes * MINUTE_MS + REFRESH_MARGIN_MS
+        val delayMs = nextMinuteMs + REFRESH_MARGIN_MS
         val triggerAt = SystemClock.elapsedRealtime() + delayMs
 
         runCatching {
@@ -240,7 +232,5 @@ class WidgetGoalsProvider : AppWidgetProvider() {
         private const val REQUEST_REFRESH = 1_000_003
         private const val MINUTE_MS = 60_000L
         private const val REFRESH_MARGIN_MS = 500L
-        private const val SCREEN_OFF_EXTRA_MINUTES_EXACT = 2L // Every ~3 minutes.
-        private const val SCREEN_OFF_EXTRA_MINUTES_INEXACT = 1L // Every ~2 minutes, may be ~75% late.
     }
 }
