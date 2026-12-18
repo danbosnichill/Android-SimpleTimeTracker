@@ -5,6 +5,7 @@
     <string name="quick_goal_title_edit" translatable="false">Edit daily goal</string>
     <string name="quick_goal_description_hint" translatable="false">What do you want to do?</string>
     <string name="quick_goal_minutes_hint" translatable="false">Minutes per day (optional)</string>
+    <string name="quick_goal_minutes_helper" translatable="false">Set 0 to hide it from the widget</string>
     <string name="quick_goal_auto_style_hint" translatable="false">Icon and color are picked for you</string>
     <string name="quick_goal_save" translatable="false">Save</string>
     <string name="quick_goal_archive" translatable="false">Archive</string>

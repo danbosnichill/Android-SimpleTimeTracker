@@ -76,6 +76,10 @@ class PrefsRepoImpl @Inject constructor(
         KEY_CARD_ORDER_MANUAL, emptySet(),
     )
 
+    override var noGoalTodayTypes: Set<String> by prefs.delegate(
+        KEY_NO_GOAL_TODAY_TYPES, emptySet(),
+    )
+
     override var categoryOrderManual: Set<String> by prefs.delegate(
         KEY_CATEGORY_ORDER_MANUAL, emptySet(),
     )
@@ -880,6 +884,7 @@ class PrefsRepoImpl @Inject constructor(
         const val KEY_TAG_ADDITIONAL_FIELDS_SHOWN = "tagAdditionalFieldsShown"
         const val KEY_STATISTICS_DETAIL_STREAK_TYPE = "statisticsDetailStreakType"
         const val KEY_CARD_ORDER_MANUAL = "cardOrderManual"
+        const val KEY_NO_GOAL_TODAY_TYPES = "noGoalTodayTypes"
         const val KEY_CATEGORY_ORDER_MANUAL = "categoryOrderManual"
         const val KEY_TAG_ORDER_MANUAL = "tagOrderManual"
         const val KEY_SHORTCUT_ORDER_MANUAL = "shortcutOrderManual"

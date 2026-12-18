@@ -954,6 +954,20 @@ class PrefsInteractor @Inject constructor(
         mapOrderManual(prefsRepo.cardOrderManual)
     }
 
+    /**
+     * Activities whose daily goal was explicitly set to 0 minutes ("no goal for today").
+     * Kept apart from goals: the rest of the app treats a 0 value goal as no goal.
+     */
+    suspend fun getNoGoalTodayTypes(): Set<Long> = withContext(Dispatchers.IO) {
+        prefsRepo.noGoalTodayTypes.mapNotNull(String::toLongOrNull).toSet()
+    }
+
+    suspend fun setNoGoalToday(typeId: Long, isNoGoalToday: Boolean) = withContext(Dispatchers.IO) {
+        val current = prefsRepo.noGoalTodayTypes
+        val id = typeId.toString()
+        prefsRepo.noGoalTodayTypes = if (isNoGoalToday) current + id else current - id
+    }
+
     suspend fun setCategoryOrderManual(cardsOrder: Map<Long, Long>) = withContext(Dispatchers.IO) {
         prefsRepo.categoryOrderManual = mapOrderManual(cardsOrder)
     }
