@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
+import androidx.core.graphics.ColorUtils
 import android.os.Build
 import android.view.View
 import android.widget.RemoteViews
@@ -36,7 +37,8 @@ class WidgetGoalsViewsRenderer @Inject constructor(
             views.setViewVisibility(R.id.pbWidgetGoal, View.VISIBLE)
             views.setProgressBar(R.id.pbWidgetGoal, 100, progress, false)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                views.setColorStateList(R.id.pbWidgetGoal, "setProgressTintList", ColorStateList.valueOf(color))
+                val barColor = ensureBarLuminance(color)
+                views.setColorStateList(R.id.pbWidgetGoal, "setProgressTintList", ColorStateList.valueOf(barColor))
             }
             val targetText = if (item.isReached) {
                 "✓ " + context.getString(R.string.widget_goals_reached)
@@ -97,6 +99,10 @@ class WidgetGoalsViewsRenderer @Inject constructor(
     }
 
     companion object {
+        // The empty track is a dark groove (luminance under ~0.05, even on the highlighted
+        // running row); 0.22 keeps the fill at least ~2.7:1 brighter than it.
+        private const val MIN_BAR_LUMINANCE = 0.22
+
         fun formatDuration(ms: Long): String {
             val totalMinutes = ms.coerceAtLeast(0) / 60_000
             val hours = totalMinutes / 60
@@ -107,5 +113,20 @@ class WidgetGoalsViewsRenderer @Inject constructor(
                 "${minutes}m"
             }
         }
+    }
+
+    /**
+     * Dark colors (purple, indigo, brown...) have about the same luminance as the bar's
+     * empty track, so in grayscale (e.g. bedtime mode) the filled part disappears.
+     * Blend them toward white until the fill clearly stands out by brightness alone.
+     */
+    private fun ensureBarLuminance(color: Int): Int {
+        var result = color
+        var step = 0
+        while (ColorUtils.calculateLuminance(result) < MIN_BAR_LUMINANCE && step < 10) {
+            step++
+            result = ColorUtils.blendARGB(color, Color.WHITE, step * 0.1f)
+        }
+        return result
     }
 }
