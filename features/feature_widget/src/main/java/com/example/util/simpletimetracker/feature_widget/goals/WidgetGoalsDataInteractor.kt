@@ -24,11 +24,16 @@ class WidgetGoalsDataInteractor @Inject constructor(
 ) {
 
     suspend fun load(): Data {
-        val types = recordTypeInteractor.getAll().filter { !it.hidden }
-        if (types.isEmpty()) return Data(items = emptyList(), isDarkTheme = prefsInteractor.getDarkMode())
-
         val runningRecords = runningRecordInteractor.getAll()
         val runningIds = runningRecords.map { it.id }.toSet()
+        // A goal explicitly set to 0 minutes means "no goal today": hidden from the widget,
+        // unless it's running, so it can still be stopped from here.
+        val noGoalToday = prefsInteractor.getNoGoalTodayTypes()
+        val types = recordTypeInteractor.getAll()
+            .filter { !it.hidden }
+            .filter { it.id !in noGoalToday || it.id in runningIds }
+        if (types.isEmpty()) return Data(items = emptyList(), isDarkTheme = prefsInteractor.getDarkMode())
+
         val dailyTargets = filterGoalsByDayOfWeekInteractor
             .execute(recordTypeGoalInteractor.getAllTypeGoals())
             .filter {

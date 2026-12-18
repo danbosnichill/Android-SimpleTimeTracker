@@ -133,10 +133,12 @@ class QuickGoalViewModel @Inject constructor(
                 ?.coerceIn(0, MAX_MINUTES)
                 ?.times(60)
                 ?: 0L
+            // Explicit "0" (not blank) = no goal today: the widget hides the activity.
+            val isNoGoalToday = minutesText.trim().toLongOrNull() == 0L
             if (isEditMode) {
-                saveExisting(trimmedName, targetSeconds)
+                saveExisting(trimmedName, targetSeconds, isNoGoalToday)
             } else {
-                saveNew(trimmedName, targetSeconds)
+                saveNew(trimmedName, targetSeconds, isNoGoalToday)
             }
             updateRunningRecordsInteractor.sendFullUpdate()
             close.set(Unit)
@@ -191,7 +193,9 @@ class QuickGoalViewModel @Inject constructor(
             color = type.color
             usedIcons = recordTypeInteractor.getAll().filter { it.id != type.id }.map(RecordType::icon).toSet()
             icon = withContext(Dispatchers.Default) { autoGoalStyleInteractor.pickIcon(name, usedIcons) }
-            minutesText = existingDailyGoal?.type?.value?.div(60)?.toString().orEmpty()
+            minutesText = existingDailyGoal?.type?.value?.div(60)?.toString()
+                ?: "0".takeIf { typeId in prefsInteractor.getNoGoalTodayTypes() }
+                    .orEmpty()
         } else {
             val existing = recordTypeInteractor.getAll()
             archivedTypes = existing.filter(RecordType::hidden)
@@ -203,7 +207,7 @@ class QuickGoalViewModel @Inject constructor(
         updatePreview()
     }
 
-    private suspend fun saveNew(name: String, targetSeconds: Long) {
+    private suspend fun saveNew(name: String, targetSeconds: Long, isNoGoalToday: Boolean) {
         // Same inputs as the preview, so the saved icon is the one the user saw.
         val newIcon = withContext(Dispatchers.Default) { autoGoalStyleInteractor.pickIcon(name, usedIcons) }
         val newColor = color
@@ -219,6 +223,8 @@ class QuickGoalViewModel @Inject constructor(
         if (targetSeconds > 0) {
             recordTypeGoalInteractor.add(newDailyGoal(id, targetSeconds))
         }
+        // Before the widget update below, so a new "0 minutes" goal never shows up there.
+        prefsInteractor.setNoGoalToday(id, isNoGoalToday)
         externalViewsInteractor.onTypeAddOrChange(
             typeId = id,
             initialCategories = emptySet(),
@@ -227,7 +233,7 @@ class QuickGoalViewModel @Inject constructor(
         )
     }
 
-    private suspend fun saveExisting(name: String, targetSeconds: Long) {
+    private suspend fun saveExisting(name: String, targetSeconds: Long, isNoGoalToday: Boolean) {
         val type = existingType ?: return
         val newIcon = withContext(Dispatchers.Default) { autoGoalStyleInteractor.pickIcon(name, usedIcons) }
         recordTypeInteractor.add(type.copy(name = name, icon = newIcon))
@@ -248,6 +254,8 @@ class QuickGoalViewModel @Inject constructor(
                 removedGoalIds += currentGoal.id
             }
         }
+        // Before the widget update below.
+        prefsInteractor.setNoGoalToday(type.id, isNoGoalToday)
 
         externalViewsInteractor.onTypeAddOrChange(
             typeId = type.id,
